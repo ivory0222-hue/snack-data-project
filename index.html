@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="과자 영양성분을 비교하며 데이터 분석을 연습하는 웹페이지">
+  <title>과자 데이터 탐험대</title>
+  <style>
+    :root {
+      --cream: #fffaf2;
+      --paper: #ffffff;
+      --ink: #263238;
+      --muted: #68747a;
+      --orange: #ff8a4c;
+      --orange-dark: #e86f32;
+      --yellow: #ffd66b;
+      --mint: #6fcfbd;
+      --line: #eadfd2;
+      --shadow: 0 18px 45px rgba(91, 63, 39, .12);
+    }
+
+    * { box-sizing: border-box; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 0%, rgba(255, 214, 107, .28), transparent 30rem),
+        radial-gradient(circle at 92% 22%, rgba(111, 207, 189, .18), transparent 27rem),
+        var(--cream);
+      font-family: "Pretendard", "Noto Sans KR", system-ui, -apple-system, sans-serif;
+      line-height: 1.55;
+    }
+
+    button, select { font: inherit; }
+
+    .wrap {
+      width: min(1080px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    header {
+      padding: 72px 0 42px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 36px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: #fff1df;
+      color: #9c4c20;
+      font-size: .9rem;
+      font-weight: 800;
+    }
+
+    h1 {
+      margin: 18px 0 12px;
+      font-size: clamp(2.25rem, 7vw, 4.8rem);
+      line-height: 1.04;
+      letter-spacing: -.055em;
+    }
+
+    .accent { color: var(--orange-dark); }
+
+    .intro {
+      max-width: 650px;
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(1rem, 2vw, 1.16rem);
+    }
+
+    .cookie {
+      width: 190px;
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #d99552;
+      box-shadow: inset -18px -20px 0 rgba(114, 62, 22, .12), var(--shadow);
+      font-size: 6.7rem;
+      transform: rotate(8deg);
+      user-select: none;
+    }
+
+    main { padding-bottom: 72px; }
+
+    .panel {
+      padding: 26px;
+      border: 1px solid rgba(234, 223, 210, .85);
+      border-radius: 24px;
+      background: rgba(255, 255, 255, .88);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .toolbar h2 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: -.03em;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    select, button {
+      min-height: 43px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--paper);
+      color: var(--ink);
+      padding: 0 14px;
+    }
+
+    button {
+      border-color: var(--orange);
+      background: var(--orange);
+      color: #fff;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .15s ease, background .15s ease;
+    }
+
+    button:hover {
+      background: var(--orange-dark);
+      transform: translateY(-2px);
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .card {
+      position: relative;
+      overflow: hidden;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fff;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 30px rgba(65, 49, 34, .10);
+    }
+
+    .card.best::after {
+      content: "현재 1위";
+      position: absolute;
+      top: 14px;
+      right: -31px;
+      width: 110px;
+      padding: 4px 0;
+      background: var(--mint);
+      color: #113f36;
+      font-size: .75rem;
+      font-weight: 900;
+      text-align: center;
+      transform: rotate(40deg);
+    }
+
+    .snack-name {
+      margin: 0 0 14px;
+      font-size: 1.18rem;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
+
+    .metric {
+      padding: 10px;
+      border-radius: 11px;
+      background: #faf7f2;
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: .76rem;
+    }
+
+    .metric strong { font-size: 1rem; }
+
+    .insight {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 14px;
+      align-items: start;
+      margin-top: 18px;
+      padding: 17px 18px;
+      border-radius: 16px;
+      background: #eefaf7;
+    }
+
+    .insight-icon { font-size: 1.6rem; }
+    .insight p { margin: 0; }
+    .insight strong { color: #176c5b; }
+
+    footer {
+      padding: 0 0 34px;
+      color: var(--muted);
+      font-size: .88rem;
+      text-align: center;
+    }
+
+    @media (max-width: 760px) {
+      header { padding-top: 44px; }
+      .hero { grid-template-columns: 1fr; }
+      .cookie { display: none; }
+      .cards { grid-template-columns: 1fr; }
+      .panel { padding: 18px; }
+      .toolbar { align-items: stretch; }
+      .controls { display: grid; grid-template-columns: 1fr; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap hero">
+      <div>
+        <span class="eyebrow">🍪 데이터로 선택하는 오늘의 간식</span>
+        <h1>과자 데이터<br><span class="accent">탐험대</span></h1>
+        <p class="intro">
+          영양성분을 같은 기준으로 비교하면 막연한 느낌이 데이터에 근거한 판단으로 바뀝니다.
+          아래 기준을 선택하고 카드의 순서가 어떻게 달라지는지 살펴보세요.
+        </p>
+      </div>
+      <div class="cookie" aria-hidden="true">🍪</div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="panel" aria-labelledby="compare-title">
+      <div class="toolbar">
+        <h2 id="compare-title">100g 기준 영양성분 비교</h2>
+        <div class="controls">
+          <label>
+            <span class="sr-only">정렬 기준</span>
+            <select id="sortKey" aria-label="정렬 기준">
+              <option value="sugar">당류가 적은 순</option>
+              <option value="sodium">나트륨이 적은 순</option>
+              <option value="protein">단백질이 많은 순</option>
+              <option value="calories">열량이 낮은 순</option>
+            </select>
+          </label>
+          <button id="shuffleBtn" type="button">데이터 섞기</button>
+        </div>
+      </div>
+
+      <div id="cards" class="cards" aria-live="polite"></div>
+
+      <div class="insight">
+        <span class="insight-icon" aria-hidden="true">💡</span>
+        <p id="insightText"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    GitHub Pages 실습용 예시 · 수치는 웹페이지 작동 확인을 위한 가상 데이터입니다.
+  </footer>
+
+  <script>
+    const snacks = [
+      { name: "바삭 초코링", calories: 510, sugar: 24, protein: 6, sodium: 280 },
+      { name: "담백 크래커", calories: 438, sugar: 8, protein: 9, sodium: 590 },
+      { name: "고소 곡물칩", calories: 462, sugar: 13, protein: 11, sodium: 360 }
+    ];
+
+    const settings = {
+      sugar: { label: "당류", unit: "g", direction: "asc", phrase: "당류가 가장 적습니다" },
+      sodium: { label: "나트륨", unit: "mg", direction: "asc", phrase: "나트륨이 가장 적습니다" },
+      protein: { label: "단백질", unit: "g", direction: "desc", phrase: "단백질이 가장 많습니다" },
+      calories: { label: "열량", unit: "kcal", direction: "asc", phrase: "열량이 가장 낮습니다" }
+    };
+
+    const cardsEl = document.querySelector("#cards");
+    const sortKeyEl = document.querySelector("#sortKey");
+    const insightEl = document.querySelector("#insightText");
+
+    function render(list = snacks) {
+      const key = sortKeyEl.value;
+      const option = settings[key];
+      const sorted = [...list].sort((a, b) =>
+        option.direction === "asc" ? a[key] - b[key] : b[key] - a[key]
+      );
+
+      cardsEl.innerHTML = sorted.map((snack, index) => `
+        <article class="card ${index === 0 ? "best" : ""}">
+          <h3 class="snack-name">${snack.name}</h3>
+          <div class="metrics">
+            <div class="metric"><span>열량</span><strong>${snack.calories} kcal</strong></div>
+            <div class="metric"><span>당류</span><strong>${snack.sugar} g</strong></div>
+            <div class="metric"><span>단백질</span><strong>${snack.protein} g</strong></div>
+            <div class="metric"><span>나트륨</span><strong>${snack.sodium} mg</strong></div>
+          </div>
+        </article>
+      `).join("");
+
+      const best = sorted[0];
+      insightEl.innerHTML =
+        `<strong>${option.label} 기준 1위는 ‘${best.name}’</strong>입니다. ` +
+        `100g당 ${best[key]}${option.unit}으로, 세 과자 중 ${option.phrase}. ` +
+        `다만 한 가지 수치만으로 과자의 전체적인 적합성을 판단할 수는 없습니다.`;
+    }
+
+    sortKeyEl.addEventListener("change", () => render());
+    document.querySelector("#shuffleBtn").addEventListener("click", () => {
+      const shuffled = [...snacks].sort(() => Math.random() - 0.5);
+      cardsEl.innerHTML = shuffled.map(snack => `
+        <article class="card">
+          <h3 class="snack-name">${snack.name}</h3>
+          <div class="metrics">
+            <div class="metric"><span>열량</span><strong>${snack.calories} kcal</strong></div>
+            <div class="metric"><span>당류</span><strong>${snack.sugar} g</strong></div>
+            <div class="metric"><span>단백질</span><strong>${snack.protein} g</strong></div>
+            <div class="metric"><span>나트륨</span><strong>${snack.sodium} mg</strong></div>
+          </div>
+        </article>
+      `).join("");
+      insightEl.innerHTML = "카드의 위치만 무작위로 바뀌었습니다. <strong>정렬 기준을 다시 선택</strong>해 데이터에 질서를 만들어 보세요.";
+    });
+
+    render();
+  </script>
+</body>
+</html>
